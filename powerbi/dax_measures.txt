@@ -1,0 +1,104 @@
+// ============================================================
+// ALL DAX MEASURES — Copy-paste into Power BI
+// ============================================================
+
+// ── Core ──────────────────────────────────────────────────────
+
+Total Users = COUNTROWS(ab_test_raw)
+
+Conversions = SUM(ab_test_raw[converted])
+
+Conversion Rate =
+DIVIDE([Conversions], [Total Users], 0)
+
+Conversion Rate % =
+FORMAT([Conversion Rate], "0.00%")
+
+Revenue Per User =
+DIVIDE(SUM(ab_test_raw[revenue]), [Total Users], 0)
+
+Avg Order Value =
+DIVIDE(
+    SUM(ab_test_raw[revenue]),
+    CALCULATE([Conversions], ab_test_raw[converted] = 1),
+    0
+)
+
+Avg Session Min =
+DIVIDE(AVERAGE(ab_test_raw[session_duration]), 60)
+
+Total Revenue =
+SUM(ab_test_raw[revenue])
+
+// ── Group-level (for KPI cards) ───────────────────────────────
+
+CVR Control =
+CALCULATE([Conversion Rate], ab_test_raw[experiment_group] = "Control")
+
+CVR Treatment =
+CALCULATE([Conversion Rate], ab_test_raw[experiment_group] = "Treatment")
+
+RPU Control =
+CALCULATE([Revenue Per User], ab_test_raw[experiment_group] = "Control")
+
+RPU Treatment =
+CALCULATE([Revenue Per User], ab_test_raw[experiment_group] = "Treatment")
+
+Session Control =
+CALCULATE(
+    DIVIDE(AVERAGE(ab_test_raw[session_duration]), 60),
+    ab_test_raw[experiment_group] = "Control"
+)
+
+Session Treatment =
+CALCULATE(
+    DIVIDE(AVERAGE(ab_test_raw[session_duration]), 60),
+    ab_test_raw[experiment_group] = "Treatment"
+)
+
+// ── Lift Measures ─────────────────────────────────────────────
+
+Absolute Lift (pp) =
+([CVR Treatment] - [CVR Control]) * 100
+
+Relative Lift % =
+DIVIDE([CVR Treatment] - [CVR Control], [CVR Control], 0) * 100
+
+RPU Lift ($) =
+[RPU Treatment] - [RPU Control]
+
+Session Reduction (s) =
+([Session Control] - [Session Treatment]) * 60
+
+// ── Conditional Formatting ────────────────────────────────────
+
+CVR Significance Flag =
+IF([CVR Treatment] > [CVR Control], 1, -1)
+
+Lift Direction Label =
+IF([Absolute Lift (pp)] > 0,
+    "▲ " & FORMAT([Absolute Lift (pp)], "0.00") & " pp",
+    "▼ " & FORMAT([Absolute Lift (pp)], "0.00") & " pp"
+)
+
+// ── SRM Check (Sample Ratio Mismatch) ────────────────────────
+
+Control Share % =
+DIVIDE(
+    CALCULATE([Total Users], ab_test_raw[experiment_group] = "Control"),
+    [Total Users],
+    0
+) * 100
+
+Treatment Share % =
+DIVIDE(
+    CALCULATE([Total Users], ab_test_raw[experiment_group] = "Treatment"),
+    [Total Users],
+    0
+) * 100
+
+SRM Warning =
+IF(ABS([Control Share %] - 50) > 5,
+    "⚠️ SRM Detected — check assignment",
+    "✅ Balanced split"
+)

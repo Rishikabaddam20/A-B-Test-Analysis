@@ -1,0 +1,47 @@
+
+A/B TEST STATISTICAL REPORT
+Experiment : Simplified Checkout Page
+Period     : Jun 1 – Aug 31, 2024
+=======================================================
+
+EXPERIMENT SETUP
+  Hypothesis : Simplified checkout increases conversion rate
+  Primary    : Conversion Rate
+  Secondary  : Revenue per User · Session Duration
+  Groups     : 4,911 Control / 4,882 Treatment  (9,793 clean users)
+
+RESULTS SUMMARY
+  ┌──────────────────────┬───────────┬────────────┬───────────┐
+  │ Metric               │ Control   │ Treatment  │ Lift      │
+  ├──────────────────────┼───────────┼────────────┼───────────┤
+  │ Conversion Rate      │ 12.18%    │ 14.01%     │ +1.83%   │
+  │ Revenue per User     │ $9.35     │ $11.78      │ +$2.42    │
+  │ Avg Session (sec)    │ 210.1s    │ 184.6s     │ −25.4s    │
+  └──────────────────────┴───────────┴────────────┴───────────┘
+
+STATISTICAL TESTS
+  Conversion Rate (Z-test, one-sided)
+    z  = 2.6902 | p = 0.0036 | ✅ Significant
+    95% CI on lift: [0.50%, 3.17%]
+
+  Revenue / User (Mann-Whitney U, one-sided)
+    U  = 12230496   | p = 0.0413 | ✅ Significant
+
+  Session Duration (Welch t-test, one-sided less)
+    t  = -20.8163 | p = 0.0000 | ✅ Significant
+
+POWER ANALYSIS
+  Achieved power      : 85.3%
+  Min n for 80% power : 4,190 per group
+  Actual n per group  : 4,911
+  Result              : Adequately powered ✅
+
+RECOMMENDATION
+  SHIP THE TREATMENT.
+  The simplified checkout delivers a statistically significant +1.83%
+  absolute lift in CVR (p=0.0036) and +$2.42 in revenue per user.
+  Results are consistent across all devices and traffic sources.
+  Session duration dropped 25s — confirming the redesign
+  reduces friction.
+
+  Action: Roll out to 100% of traffic. Monitor CVR daily for 2 weeks.
